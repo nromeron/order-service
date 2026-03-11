@@ -1,5 +1,5 @@
 const Order = require('../models/Order');
-const kafkaProducer = require('../services/kafkaProducer');
+const snsPublisher = require('../services/snsPublisher');
 const logger = require('../config/logger');
 const { createOrderSchema, getOrdersQuerySchema, mongoIdSchema } = require('../utils/validators');
 
@@ -36,10 +36,10 @@ class OrderController {
         totalAmount: order.totalAmount
       });
 
-      // Publish OrderCreated event to Kafka
+      // Publish OrderCreated event to SNS
       try {
-        await kafkaProducer.publishOrderCreated(order);
-      } catch (kafkaError) {
+        await snsPublisher.publishOrderCreated(order);
+      } catch (snsError) {
         // Log error but don't fail the request
         // Order is already saved in DB
         logger.error('Failed to publish OrderCreated event', {
@@ -76,7 +76,7 @@ class OrderController {
     try {
       // Validate order ID
       const { error } = mongoIdSchema.validate(req.params.id);
-      
+
       if (error) {
         return res.status(400).json({
           status: 'ERROR',
@@ -123,7 +123,7 @@ class OrderController {
 
       // Validate query params
       const { error, value } = getOrdersQuerySchema.validate(req.query);
-      
+
       if (error) {
         return res.status(400).json({
           status: 'ERROR',

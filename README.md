@@ -187,9 +187,9 @@ Health check del servicio.
 }
 ```
 
-## 📡 Kafka Events
+## 📡 SNS Events
 
-### Publica a: `order.events`
+### Publica a: SNS Topic `OrderEvents`
 
 #### **OrderCreated**
 Se publica cuando se crea una orden nueva.
@@ -198,61 +198,16 @@ Se publica cuando se crea una orden nueva.
 {
   "eventId": "0f2a6c3d-9f3b-4e70-8cf1-5a1e8d0b7c11",
   "eventType": "OrderCreated",
-  "eventVersion": "1.0",
-  "occurredAt": "2026-02-18T16:30:01Z",
-  "source": "order-service",
-  "correlationId": "corr-7c3b6c36-62b7-4d91-9b4c-29bcb9a83577",
-  "partitionKey": "67b4e7a8f4c2a15d9d7c9123",
-  "payload": {
-    "orderId": "67b4e7a8f4c2a15d9d7c9123",
-    "userId": "3b87d93f-80aa-4ba7-a7f7-7e4e9314cb6e",
-    "status": "PENDING",
-    "totalAmount": 60.50,
-    "currency": "USD",
-    "orderItems": [ ... ],
-    "orderDate": "2026-02-18T16:30:00Z",
-    "createdAt": "2026-02-18T16:30:01Z"
-  },
-  "metadata": {
-    "schema": "com.biostock.order.OrderCreated.v1",
-    "contentType": "application/json"
-  }
+  ...
 }
 ```
 
-#### **OrderUpdated**
-Se publica cuando el Payment Service procesa el pago.
+### Configuración AWS SNS:
 
-```json
-{
-  "eventId": "...",
-  "eventType": "OrderUpdated",
-  "eventVersion": "1.0",
-  "occurredAt": "2026-02-18T18:25:15Z",
-  "source": "order-service",
-  "correlationId": "corr-7c3b6c36-62b7-4d91-9b4c-29bcb9a83577",
-  "partitionKey": "67b4e7a8f4c2a15d9d7c9123",
-  "payload": {
-    "orderId": "67b4e7a8f4c2a15d9d7c9123",
-    "userId": "3b87d93f-80aa-4ba7-a7f7-7e4e9314cb6e",
-    "status": "CONFIRMED",
-    "paymentInfo": {
-      "paymentId": "2f5bc0cf-86c6-4aa0-a951-409be3e4e7d4",
-      "isPaid": true,
-      "paymentStatus": "COMPLETED"
-    },
-    "updatedAt": "2026-02-18T18:25:15Z"
-  }
-}
+```env
+AWS_REGION=us-east-1
+SNS_ORDER_TOPIC_ARN=arn:aws:sns:us-east-1:123...:OrderEvents
 ```
-
-### Consume de: `payment.events`
-
-#### **PaymentProcessed**
-Actualiza la orden a `CONFIRMED` cuando el pago es exitoso.
-
-#### **PaymentFailed**
-Marca la orden como `PAYMENT_FAILED` si el pago falla.
 
 ## 🗄️ Modelo de Datos (MongoDB)
 
